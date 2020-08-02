@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
+  <link rel="shortcut icon" type="image/png" href="{% static 'favicon.ico' %}"/>
+  <title>{{ settings.title }}</title>
+
+    {% include "cms/snippets/assets/styles.html" %}
+    {% block head %}
+    {% endblock head %}
+</head>
+
+<body>
+  <div id="app">
+    <section class="section">
+
+        {% block content %}
+        {% endblock content %}
+    </section>
+  </div>
+    {% include "cms/snippets/assets/scripts.html" %}
+    {% include "cms/snippets/messages.html" %}
+    {% block js %}
+    {% endblock js %}
+</body>
+</html>

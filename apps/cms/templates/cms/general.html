@@ -1,0 +1,85 @@
+{% extends "cms/core_details.html" %}
+{% load i18n %}
+
+{% block pane_body %}
+
+    <form id="setting-form" method="post" action="{{ request.path }}" enctype="multipart/form-data">
+        <div class="card-body">
+            {% csrf_token %}
+            <div class="form-group row align-items-center">
+                <label for="{{ form.title.id_for_label }}" class="text-md-right form-control-label col-sm-3">{{ form.title.label }}</label>
+                <div class="col">
+                    {{ form.title }}
+                </div>
+            </div>
+            <div class="form-group row align-items-center">
+                <label for="{{ form.aside_title.id_for_label }}"
+                       class="text-md-right form-control-label col-sm-3">{{ form.aside_title.label }}</label>
+                <div class="col-sm-6 col-md-9">
+                    {{ form.aside_title }}
+                </div>
+            </div>
+            <div class="form-group row align-items-center">
+                <label for="{{ form.contact_email.id_for_label }}"
+                       class="text-md-right form-control-label col-sm-3">{{ form.contact_email.label }}</label>
+                <div class="col-sm-6 col-md-9">
+                    {{ form.contact_email }}
+                </div>
+            </div>
+            <div class="form-group row align-items-center">
+                <label for="{{ form.contact_pane_img.id_for_label }}"
+                       class="text-md-right form-control-label col-sm-3">{{ form.contact_pane_img.label }}</label>
+                {% if form.instance.contact_pane_img %}
+                    <div class="dan-custom-file col-sm-6 col-md-5 col-lg-5">
+                        {{ form.contact_pane_img }}
+                        <label class="custom-file-label">
+                            {{ form.instance.contact_pane_img }}
+                        </label>
+                    </div>
+                    <div class="file-button">
+                        <a href="{{ form.instance.contact_pane_img.url }}" class="btn btn-icon btn-info"><i
+                                class="fas fa-external-link-alt"></i></a>
+                    </div>
+                    <div class="file-button clear_file_btn btn btn-icon btn-danger"><i class="fas fa-times"></i>
+                    </div>
+                    {{ form.clear_contact_pane_img }}
+                {% else %}
+                    <div class="dan-custom-file col-sm-6 col-md-7 col-lg-7">
+                        {{ form.contact_pane_img }}
+                        <label class="custom-file-label">{% trans "Choose File" %}</label>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="form-group row align-items-center">
+                <label for="{{ form.logo.id_for_label }}"
+                       class="text-md-right form-control-label col-sm-3 col-lg-3">{{ form.logo.label }}</label>
+                {% if form.instance.logo %}
+                    <div class="dan-custom-file col-sm-6 col-md-5 col-lg-5">
+                        {{ form.logo }}
+                        <label class="custom-file-label">
+                            {{ form.instance.logo }}
+                        </label>
+                    </div>
+                    <div class="file-button">
+                        <a href="{{ form.instance.logo.url }}" class="btn btn-icon btn-info"><i
+                                class="fas fa-external-link-alt"></i></a>
+                    </div>
+                    <div class="file-button clear_file_btn btn btn-icon btn-danger"><i class="fas fa-times"></i>
+                    </div>
+                    {{ form.clear_logo }}
+                {% else %}
+                    <div class="dan-custom-file col-sm-6 col-md-7 col-lg-7">
+                        {{ form.logo }}
+                        <label class="custom-file-label">{% trans "Choose File" %}</label>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+        <div class="card-footer bg-whitesmoke text-md-right">
+            <button type="submit" class="btn btn-primary" id="save-btn">{% trans 'Save Changes' %}</button>
+        </div>
+    </form>
+
+{% endblock pane_body %}
+

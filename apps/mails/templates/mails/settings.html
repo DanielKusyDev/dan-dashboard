@@ -1,0 +1,51 @@
+{% extends "cms/core_details.html" %}
+{% load i18n %}
+
+{% block pane_body %}
+
+    <form id="setting-form" method="post" action="{{ request.path }}" enctype="multipart/form-data">
+        <div class="card-body">
+            {% csrf_token %}
+            <div class="form-group row align-items-center">
+                <label for="{{ form.email_host.id_for_label }}"
+                       class="form-control-label col-sm-3 text-md-right">{{ form.email_host.label }}</label>
+                <div class="col-sm-6 col-md-9">
+                    {{ form.email_host }}
+                </div>
+            </div>
+            <div class="form-group row align-items-center">
+                <label for="{{ form.email_host_user.id_for_label }}"
+                       class="form-control-label col-sm-3 text-md-right">{{ form.email_host_user.label }}</label>
+                <div class="col-sm-6 col-md-9">
+                    {{ form.email_host_user }}
+                </div>
+            </div>
+            <div class="form-group row align-items-center">
+                <label for="{{ form.sender_name.id_for_label }}"
+                       class="form-control-label col-sm-3 text-md-right">{{ form.sender_name.label }}</label>
+                <div class="col-sm-6 col-md-9">
+                    {{ form.sender_name }}
+                </div>
+            </div>
+            <div class="form-group row align-items-center">
+                <label for="{{ form.email_host_password.id_for_label }}"
+                       class="form-control-label col-sm-3 text-md-right">{{ form.email_host_password.label }}</label>
+                <div class="col-sm-6 col-md-9">
+                    {{ form.email_host_password }}
+                </div>
+            </div>
+
+        </div>
+        <div class="card-footer bg-whitesmoke text-md-right">
+            <button type="submit" class="btn btn-primary" id="save-btn">{% trans 'Save Changes' %}</button>
+        </div>
+    </form>
+
+{% endblock pane_body %}
+
+
+
+
+
+
+

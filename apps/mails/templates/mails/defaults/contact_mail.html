@@ -1,0 +1,8 @@
+{% extends "mails/defaults/base_mail.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Your question was received!" %}
+{% endblock %}
+{% block body %}
+    {% trans "We received your email. Our staff will respond as fast as possible to help you solve your problem." %}
+{% endblock %}

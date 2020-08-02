@@ -1,0 +1,75 @@
+{% extends "cms/raw_base.html" %}
+{% load i18n static %}
+
+{% block content %}
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-12 col-md-10 offset-md-1 col-lg-10 offset-lg-1">
+                <div class="login-brand">
+                    <img src="{{ logo }}" alt="logo" width="100" class="shadow-light">
+                </div>
+
+                <div class="card card-primary">
+                    <div class="row m-0">
+                        <div class="col-12 col-md-12 col-lg-5 p-0">
+                            <div class="card-header text-center"><h4>{% trans "Contact Us" %}</h4></div>
+                            <div class="card-body">
+                                <form method="POST" action="{% url 'cms:contact' %}">
+                                    {% csrf_token %}
+                                    <div class="form-group floating-addon">
+                                        <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <div class="input-group-text">
+                                                    <i class="far fa-user"></i>
+                                                </div>
+                                            </div>
+                                            {{ form.name }}
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group floating-addon">
+                                        <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <div class="input-group-text">
+                                                    <i class="fas fa-envelope"></i>
+                                                </div>
+                                            </div>
+                                            {{ form.email }}
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+                                        {{ form.message }}
+                                    </div>
+
+                                    <div class="form-group text-right">
+                                        <button type="submit" class="btn btn-round btn-lg btn-primary">
+                                            {% trans "Send Message" %}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-12 col-lg-7 p-0">
+                            <div id="map" class="contact-map contact-pane">
+                                {#                      <img class="d-block w-100" src="{{ contact_pane_img.url }}" alt="Contact us">#}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% include "cms/snippets/simple_footer.html" %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script>
+        {% if contact_pane_img %}
+            $("#map").css('background-image', 'url({{ contact_pane_img.url }})')
+        {% endif %}
+    </script>
+{% endblock js %}

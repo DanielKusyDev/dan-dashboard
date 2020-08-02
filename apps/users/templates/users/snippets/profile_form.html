@@ -1,0 +1,45 @@
+{% load static i18n %}
+
+<div class="tab-pane fade active show" id="profile" role="tabpanel"
+     aria-labelledby="profile-tab">
+    <form method="post" class="needs-validation" action="{% url 'users:details' user.pk %}">
+        {% csrf_token %}
+        <div class="card-header">
+            <h4>{% trans "Edit Profile" %}</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="form-group col-md-6 col-12">
+                    <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+                    {{ form.first_name }}
+                    <div class="invalid-feedback">
+                        {{ form.first_name.help_text }}
+                    </div>
+                </div>
+                <div class="form-group col-md-6 col-12">
+                    <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+                    {{ form.last_name }}
+                    <div class="invalid-feedback">
+                        {{ form.last_name.help_text }}
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-6 col-12">
+                    <label for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
+                    {{ form.phone_number }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-12">
+                    <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                    {{ form.description }}
+                </div>
+            </div>
+        </div>
+        <div class="card-footer text-right">
+            <input type="hidden" name="_METHOD" value="put">
+            <button class="btn btn-primary">{% trans "Save Changes" %}</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,47 @@
+{% extends "cms/base.html" %}
+{% load i18n form_utils static %}
+{% block header %}
+    <h1>{{ header }}</h1>
+{% endblock header %}
+{% block content %}
+    <div id="output-status"></div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4>{% trans 'Jump To' %}</h4>
+                </div>
+                <div class="card-body">
+                    <ul class="nav nav-pills flex-column">
+                        {% for section in sections %}
+                            {% ifequal request.path section.url %}
+                                <li class="nav-item"><a href="{{ section.url }}" class="nav-link active">{{ section.name }}</a></li>
+                            {% else %}
+                                <li class="nav-item"><a href="{{ section.url }}" class="nav-link">{{ section.name }}</a></li>
+                            {% endifequal %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+                <div class="card" id="settings-card">
+                <div class="card-header">
+                    <h4>{{ header }}</h4>
+                </div>
+                    {% block pane_body %}
+                    {% endblock pane_body %}
+                </div>
+        </div>
+    </div>
+{% endblock content %}
+
+{% block _js %}
+    <script src="{% static "js/settings/core_details.js" %}"></script>
+{% endblock _js %}
+
+
+
+
+
+

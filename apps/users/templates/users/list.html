@@ -1,0 +1,57 @@
+{% extends 'cms/base.html' %}
+{% load i18n static permissions rules %}
+
+{% block css %}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet"/>
+{% endblock css %}
+
+{% block header %}
+    <h1>{% trans "Users" %}</h1>
+{% endblock header %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="button_before_card">
+                    <button class="btn btn-primary" id="addUserId" data-toggle="modal" data-target="#addUserModal">
+                        <i class="fas fa-plus-circle" style="padding-right: 5px"></i>{% trans "Add user" %}
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped" style="width: 100%" id="main_users_table_id">
+                            <thead>
+                            <tr>
+                                <th class="text-center">
+                                    <div class="custom-checkbox custom-control">
+                                        <input type="checkbox" data-checkboxes="mygroup" data-checkbox-role="dad"
+                                               class="custom-control-input" id="checkbox-all">
+                                        <label id="id_mainCheckboxLabel" for="checkbox-all"
+                                               class="custom-control-label">&nbsp;</label>
+                                    </div>
+                                </th>
+                                <th>{% trans "Username" %}</th>
+                                <th>{% trans "Email" %}</th>
+                                <th>{% trans "Actions" %}</th>
+                                {% block more_th %}
+                                {% endblock %}
+                            </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block additional_html %}
+    {% include 'users/snippets/add_user_modal.html' %}
+    {% include 'users/snippets/delete_user_modal.html' %}
+    {% include 'users/snippets/send_mail_modal.html' %}
+{% endblock additional_html %}
+
+{% block js %}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+    <script type="text/javascript" src="{% static 'js/users/list.js' %}"></script>
+{% endblock %}

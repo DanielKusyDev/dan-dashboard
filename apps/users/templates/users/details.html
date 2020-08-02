@@ -1,0 +1,48 @@
+{% extends "cms/base.html" %}
+{% load static i18n rules %}
+
+{% block css %}
+    <link rel="stylesheet" type="text/css" href="{% static "css/components.css" %}">
+{% endblock css %}
+
+{% block header %}
+    <h1>{% trans "Details" %} </h1>
+
+{% endblock header %}
+
+{% block content %}
+
+    <h2 class="section-title">{{ user.username }}
+        <div class="text-muted d-inline font-weight-normal">
+            <div class="slash"></div>
+            {{ user.email }}</div>
+    </h2>
+    <div class="row mt-sm-4">
+        {% include "users/snippets/profile_left_pane.html" %}
+        {% has_perm 'is_staff' request.user as is_staff %}
+        {% if is_staff or user == request.user %}
+            <div class="col-12 col-md-12 col-lg-7">
+                <div class="card">
+                    <div class="card-body">
+                        <ul class="nav nav-tabs" id="myTab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active show" id="profile-tab" data-toggle="tab" href="#profile"
+                                   role="tab"
+                                   aria-controls="home" aria-selected="true">{% trans "Profile" %}</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="myTabContent">
+                            {% include 'users/snippets/profile_form.html' %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+{% endblock content %}
+
+
+{% block js %}
+    <script src="{% static 'js/users/details.js' %}"></script>
+{% endblock js %}

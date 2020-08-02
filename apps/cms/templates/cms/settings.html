@@ -1,0 +1,16 @@
+{% extends 'cms/base.html' %}
+{% load i18n %}
+
+{% block header %}
+    <h1>{% trans 'Settings' %}</h1>
+{% endblock header %}
+
+{% block content %}
+    {% for section in sections %}
+        <div class="row">
+            {% for col in section %}
+                {{ col }}
+            {% endfor %}
+        </div>
+    {% endfor %}
+{% endblock content %}

@@ -1,0 +1,22 @@
+<script>
+$(document).ready(function () {
+    let toastBody = {
+        title: "Error",
+        position: 'topRight'
+    };
+    let message;
+    {% for message in messages %}
+        toastBody.message = "{{ message }}";
+        {% if message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}
+            toastBody.title = "Success!";
+            iziToast.success(toastBody);
+        {% elif message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}
+            toastBody.title = "Error!";
+            iziToast.error(toastBody);
+        {% elif message.level == DEFAULT_MESSAGE_LEVELS.INFO %}
+            toastBody.title = "Info";
+            iziToast.info(toastBody);
+        {% endif %}
+    {% endfor %}
+});
+</script>

@@ -1,0 +1,67 @@
+{% extends "cms/raw_base.html" %}
+{% load i18n form_utils %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+      <div class="col-12 col-sm-8 offset-sm-2 col-md-6 offset-md-3 col-lg-6 offset-lg-3 col-xl-4 offset-xl-4">
+        <div class="login-brand">
+          <img src="{{ logo }}" alt="logo" width="100" class="shadow-light">
+        </div>
+
+        <div class="card card-primary">
+          <div class="card-header"><h4>{% trans "Login" %}</h4></div>
+
+          <div class="card-body">
+            <form method="POST" action="{% url "dan_auth:login" %}" class="needs-validation" novalidate="">
+                {% csrf_token %}
+              <div class="form-group">
+                  <label for="id_email">{{ form.email.label }}</label>
+                  {{ form.email|custom_attrs:"class:form-control,tabindex:1,autofocus:true"}}
+                <div class="invalid-feedback">
+                  {% trans "Please fill in your email" %}
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="d-block">
+                    <label class="control-label" for="id_password">{{ form.password.label }}</label>
+                  <div class="float-right">
+                    <a href="{% url 'users:forgot_password' %}" class="text-small">
+                      {% trans "Forgot Password?" %}
+                    </a>
+                  </div>
+                </div>
+                  {{ form.password|custom_attrs:"class:form-control,tabindex:2" }}
+                <div class="invalid-feedback">
+                  {% trans "Please fill in your password" %}
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="custom-control custom-checkbox">
+                    {{ form.remember_me|custom_attrs:"class:custom-control-input,tabindex:3" }}
+                    <label class="custom-control-label" for="id_remember_me">{{ form.remember_me.label }}</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary btn-lg btn-block" tabindex="4">
+                  {% trans "Login" %}
+                </button>
+              </div>
+            </form>
+              {% block social_login %}
+              {% endblock social_login %}
+                <div class="text-muted text-center">
+                  <p>{% trans "Don't have an account?" %} <a href="{% url 'users:register' %}">{% trans "Create One" %}</a></p>
+                </div>
+          </div>
+        </div>
+        <div class="mt-5 text-muted text-center">
+          <p>{% trans "Having trouble?" %} <a href="{% url 'cms:contact' %}">{% trans "Contact us!" %}</a></p>
+        </div>
+        {% include "cms/snippets/simple_footer.html" %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

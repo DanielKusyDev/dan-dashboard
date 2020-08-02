@@ -1,0 +1,89 @@
+{% load static i18n rules %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
+    <link rel="shortcut icon" type="image/png" href="{% static 'favicon.ico' %}"/>
+    <title>{{ settings.title }}</title>
+
+    {% include "cms/snippets/assets/styles.html" %}
+    {% block css %}
+    {% endblock css %}
+</head>
+
+<body>
+<div id="app">
+    <div class="main-wrapper">
+        <div class="navbar-bg"></div>
+        <div class="navbar-bg"></div>
+        <nav class="navbar navbar-expand-lg main-navbar">
+            <form class="form-inline mr-auto">
+                <ul class="navbar-nav mr-3">
+                    <li><a href="#" data-toggle="sidebar" class="nav-link nav-link-lg"><i class="fas fa-bars"></i></a>
+                    </li>
+                    {% block navbar %}
+                    {% endblock %}
+                </ul>
+            </form>
+            <ul class="navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a href="#" data-toggle="dropdown"
+                       class="nav-link dropdown-toggle nav-link-lg nav-link-user">
+                        {% if user.profile and user.profile.avatar %}
+                            <img alt="image" src="{{ user.profile.avatar.url }}"
+                                 class="rounded-circle profile-widget-picture">
+                        {% elif user_settings.default_avatar %}
+                            <img alt="image" src="{{ user_settings.default_avatar.url }}"
+                                 class="rounded-circle profile-widget-picture">
+                        {% endif %}
+                        <div class="d-sm-none d-lg-inline-block">{% trans 'Hi ' %}, {{ request.user.username }}</div>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <div class="dropdown-title">{% trans "Logged in" %} {{ request.user.time_since_login }} {% trans "ago" %}</div>
+                        {% if user.profile %}
+                            {% has_perm 'is_staff' request.user as is_staff %}
+                        {% endif %}
+                        <a href="{% url 'users:change_password' %}" class="dropdown-item has-icon">
+                            <i class="fas fa-key"></i> {% trans 'Change password' %}
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'dan_auth:logout' %}" class="dropdown-item has-icon text-danger">
+                            <i class="fas fa-sign-out-alt"></i> {% trans "Logout" %}
+                        </a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+        {% include "cms/snippets/sidebar.html" %}
+        <!-- Main Content -->
+        {% block before_main_block %}
+        {% endblock before_main_block %}
+        <div class="main-content">
+            <section class="section">
+                <div class="section-header">
+                    {% block header %}
+                    {% endblock header %}
+                </div>
+                <div class="section-body">
+                    {% block content %}
+                    {% endblock content %}
+                </div>
+            </section>
+        </div>
+        {% block additional_html %}
+        {% endblock additional_html %}
+        {% include "cms/snippets/footer.html" %}
+    </div>
+</div>
+
+{% include "cms/snippets/assets/scripts.html" %}
+{% include "cms/snippets/messages.html" %}
+{% block _js %}
+{% endblock _js %}
+
+{% block js %}
+{% endblock js %}
+<!-- Page Specific JS File -->
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "cms/raw_base.html" %}
+{% load i18n %}
+{% block content %}
+<div class="container mt-5">
+        <div class="page-error">
+          <div class="page-inner">
+            <h1>403</h1>
+            <div class="page-description">
+              {% trans "You do not have access to this page." %}
+            </div>
+          </div>
+        </div>
+        {% include 'cms/snippets/simple_footer.html' %}
+      </div>
+{% endblock %}
+

@@ -1,0 +1,39 @@
+{% extends "cms/core_details.html" %}
+{% load i18n %}
+
+{% block pane_body %}
+    <form id="setting-form" method="post" action="{{ request.path }}" enctype="multipart/form-data">
+        <div class="card-body">
+            {% csrf_token %}
+                <div class="form-group row align-items-center">
+                        <label for="{{ form.contact_email.id_for_label }}"
+                               class="form-control-label col-sm-3 text-md-right">{{ form.default_avatar.label }}</label>
+                        {% if form.instance.default_avatar %}
+                            <div class="dan-custom-file col-sm-6 col-md-7 col-lg-7">
+                                {{ form.default_avatar }}
+                                <label class="custom-file-label">
+                                    {{ form.instance.default_avatar }}
+                                </label>
+                            </div>
+                            <div class="file-button">
+                                <a href="{{ form.instance.default_avatar.url }}" class="btn btn-icon btn-info"><i
+                                        class="fas fa-external-link-alt"></i></a>
+                            </div>
+                            <div class="file-button clear_file_btn btn btn-icon btn-danger"><i class="fas fa-times"></i>
+                            </div>
+                            {{ form.clear_default_avatar }}
+                        {% else %}
+                            <div class="dan-custom-file col-sm-6 col-md-7 col-lg-7">
+                                {{ form.default_avatar }}
+                                <label class="custom-file-label">{% trans "Choose File" %}</label>
+                            </div>
+                        {% endif %}
+                    </div>
+        </div>
+        <div class="card-footer bg-whitesmoke text-md-right">
+            <button type="submit" class="btn btn-primary" id="save-btn">{% trans 'Save Changes' %}</button>
+        </div>
+    </form>
+
+{% endblock pane_body %}
+

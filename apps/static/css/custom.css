@@ -1,0 +1,368 @@
+.gallery {
+    display: inline-block;
+    width: 100%;
+}
+
+.gallery .gallery-item {
+    float: left;
+    display: inline-block;
+    width: 50px;
+    height: 50px;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    border-radius: 3px;
+    margin-right: 7px;
+    margin-bottom: 7px;
+    cursor: pointer;
+    transition: all .5s;
+    position: relative;
+}
+
+.gallery .gallery-item:hover {
+    opacity: .8;
+}
+
+.gallery .gallery-hide {
+    display: none;
+}
+
+.gallery .gallery-more:after {
+    content: ' ';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 3px;
+}
+
+.gallery .gallery-more {
+    text-align: center;
+    line-height: 50px;
+    font-weight: 600;
+    position: relative;
+    z-index: 2;
+    color: #fff;
+}
+
+.gallery.gallery-md .gallery-item {
+    width: 78px;
+    height: 78px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+}
+
+.gallery.gallery-md .gallery-more div {
+    line-height: 78px;
+}
+
+.gallery.gallery-fw .gallery-item {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.gallery.gallery-fw .gallery-more div {
+    font-size: 20px;
+}
+
+.dottedLoader {
+    color: black;
+    font-size: 30px;
+    text-indent: -9999em;
+    overflow: hidden;
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    margin: 72px auto;
+    position: relative;
+    -webkit-transform: translateZ(0);
+    -ms-transform: translateZ(0);
+    transform: translateZ(0);
+    -webkit-animation: load6 1s infinite ease, round 1s infinite ease;
+    animation: load6 1s infinite ease, round 1s infinite ease;
+}
+
+@-webkit-keyframes load6 {
+    0% {
+        box-shadow: 0 -0.83em 0 -0.4em, 0 -0.83em 0 -0.42em, 0 -0.83em 0 -0.44em, 0 -0.83em 0 -0.46em, 0 -0.83em 0 -0.477em;
+    }
+    5%,
+    95% {
+        box-shadow: 0 -0.83em 0 -0.4em, 0 -0.83em 0 -0.42em, 0 -0.83em 0 -0.44em, 0 -0.83em 0 -0.46em, 0 -0.83em 0 -0.477em;
+    }
+    10%,
+    59% {
+        box-shadow: 0 -0.83em 0 -0.4em, -0.087em -0.825em 0 -0.42em, -0.173em -0.812em 0 -0.44em, -0.256em -0.789em 0 -0.46em, -0.297em -0.775em 0 -0.477em;
+    }
+    20% {
+        box-shadow: 0 -0.83em 0 -0.4em, -0.338em -0.758em 0 -0.42em, -0.555em -0.617em 0 -0.44em, -0.671em -0.488em 0 -0.46em, -0.749em -0.34em 0 -0.477em;
+    }
+    38% {
+        box-shadow: 0 -0.83em 0 -0.4em, -0.377em -0.74em 0 -0.42em, -0.645em -0.522em 0 -0.44em, -0.775em -0.297em 0 -0.46em, -0.82em -0.09em 0 -0.477em;
+    }
+    100% {
+        box-shadow: 0 -0.83em 0 -0.4em, 0 -0.83em 0 -0.42em, 0 -0.83em 0 -0.44em, 0 -0.83em 0 -0.46em, 0 -0.83em 0 -0.477em;
+    }
+}
+
+@keyframes load6 {
+    0% {
+        box-shadow: 0 -0.83em 0 -0.4em, 0 -0.83em 0 -0.42em, 0 -0.83em 0 -0.44em, 0 -0.83em 0 -0.46em, 0 -0.83em 0 -0.477em;
+    }
+    5%,
+    95% {
+        box-shadow: 0 -0.83em 0 -0.4em, 0 -0.83em 0 -0.42em, 0 -0.83em 0 -0.44em, 0 -0.83em 0 -0.46em, 0 -0.83em 0 -0.477em;
+    }
+    10%,
+    59% {
+        box-shadow: 0 -0.83em 0 -0.4em, -0.087em -0.825em 0 -0.42em, -0.173em -0.812em 0 -0.44em, -0.256em -0.789em 0 -0.46em, -0.297em -0.775em 0 -0.477em;
+    }
+    20% {
+        box-shadow: 0 -0.83em 0 -0.4em, -0.338em -0.758em 0 -0.42em, -0.555em -0.617em 0 -0.44em, -0.671em -0.488em 0 -0.46em, -0.749em -0.34em 0 -0.477em;
+    }
+    38% {
+        box-shadow: 0 -0.83em 0 -0.4em, -0.377em -0.74em 0 -0.42em, -0.645em -0.522em 0 -0.44em, -0.775em -0.297em 0 -0.46em, -0.82em -0.09em 0 -0.477em;
+    }
+    100% {
+        box-shadow: 0 -0.83em 0 -0.4em, 0 -0.83em 0 -0.42em, 0 -0.83em 0 -0.44em, 0 -0.83em 0 -0.46em, 0 -0.83em 0 -0.477em;
+    }
+}
+
+@-webkit-keyframes round {
+    0% {
+        -webkit-transform: rotate(0deg);
+        transform: rotate(0deg);
+    }
+    100% {
+        -webkit-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes round {
+    0% {
+        -webkit-transform: rotate(0deg);
+        transform: rotate(0deg);
+    }
+    100% {
+        -webkit-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
+}
+
+.simpleLoader {
+    margin: 50% auto;
+    font-size: 10px;
+    position: relative;
+    text-indent: -9999em;
+    border-top: 0.4em solid rgba(255, 255, 255, 0.2);
+    border-right: 0.4em solid rgba(255, 255, 255, 0.2);
+    border-bottom: 0.4em solid rgba(255, 255, 255, 0.2);
+    border-left: 0.4em solid #ffffff;
+    -webkit-animation: load8 0.7s infinite linear;
+    animation: load8 0.7s infinite linear;
+}
+
+.simpleLoader,
+.simpleLoader:after {
+    border-radius: 50%;
+    width: 2em;
+    height: 2em;
+}
+
+@-webkit-keyframes load8 {
+    0% {
+        -webkit-transform: rotate(0deg);
+        transform: rotate(0deg);
+    }
+    100% {
+        -webkit-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes load8 {
+    0% {
+        -webkit-transform: rotate(0deg);
+        transform: rotate(0deg);
+    }
+    100% {
+        -webkit-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
+}
+
+.ion {
+    font-size: 20px !important;
+}
+
+.button_before_card {
+    margin-top: 1px;
+    padding: 15px 25px
+}
+
+.actions {
+    width: 30px
+}
+
+.dan-custom-file {
+    position: relative;
+    display: inline-block;
+    margin-left: 15px !important;
+    height: calc(1.5em + .75rem + 2px);
+    margin-bottom: 0;
+}
+
+.contact-pane {
+    background-image: url("../img/contact_default.jpg"); /*"Designed by senivpetro / Freepik"*/
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: 50% 50%;
+}
+
+.actions_table_icon {
+    font-size: 15px;
+}
+
+.btn-downgrade {
+    color: whitesmoke;
+    box-shadow: 0 2px 6px #f6acac;
+    background-color: #ef6767;
+    border-color: #ef6767;
+}
+
+.btn-downgrade:hover {
+    color: whitesmoke;
+    box-shadow: 0 2px 6px #f6acac;
+    background-color: #d25353 !important;
+}
+
+.addToAssigned, .openAssigningModal, .removeFromAssigned {
+    font-size: 20px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.btn-more {
+    box-shadow: 0 2px 6px #2cac5e;
+    background-color: #2cac5e;
+    border-color: #39cc73;
+    color: #fff;
+}
+
+.btn-more:hover {
+    color: whitesmoke;
+    box-shadow: 0 2px 6px #26a156;
+    background-color: #1d8947 !important;
+}
+
+.custom-file-input + .custom-file-label {
+    overflow: hidden;
+}
+
+.file-button {
+    margin-left: 10px;
+}
+
+.gallery.gallery-lg .gallery-item {
+    width: 196px;
+    height: 110px;
+    margin-right: 10px;
+    margin-bottom: 5px;
+}
+
+.gallery.gallery-lg .gallery-more div {
+    line-height: 110px;
+}
+
+.gallery-item-caption {
+    font-size: 90%;
+    color: #6c757d;
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+.image-details-bar {
+    right: 0 !important;
+    left: unset !important;
+}
+
+.delete-gallery-icon {
+    font-size: 15px;
+    color: #fc544b;
+}
+
+.selected_item {
+    background-color: rgba(30, 30, 30, 0.7);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.9;
+}
+
+.gallery.gallery-lg .gallery-more div {
+    line-height: 130px;
+}
+
+.delete-icon {
+    font-size: 40px;
+}
+
+.image-preview, #callback-preview {
+    width: 250px;
+    height: 250px;
+    border: 2px dashed #ddd;
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+    background-color: #ffffff;
+    color: #ecf0f1;
+}
+
+.image-preview input, #callback-preview input {
+    line-height: 200px;
+    font-size: 200px;
+    position: absolute;
+    opacity: 0;
+    z-index: 10;
+}
+
+.image-preview label, #callback-preview label {
+    position: absolute;
+    z-index: 5;
+    opacity: 0.8;
+    cursor: pointer;
+    background-color: #bdc3c7;
+    width: 150px;
+    height: 50px;
+    font-size: 12px;
+    line-height: 50px;
+    text-transform: uppercase;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: auto;
+    text-align: center;
+}
+
+.audio-preview {
+    background: #ffffff;
+    width: auto;
+    padding: 20px;
+    display: inline-block;
+}
+
+.audio-upload {
+    cursor: pointer;
+    background-color: #bdc3c7;
+    color: #ecf0f1;
+    padding: 20px;
+    font-size: 20px;
+    text-transform: uppercase;
+}
