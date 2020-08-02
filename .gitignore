@@ -222,7 +222,7 @@ deploy/rabbit_mq/
 deploy/logs
 
 # Static
-./static/
+/static/
 
 
 bitbucket-pipelines.yml
