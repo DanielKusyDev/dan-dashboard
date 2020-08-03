@@ -20,7 +20,8 @@ class UserViewSet(ListModelMixin, DestroyModelMixin, CMSViewSet):
     @transaction.atomic
     def create(self, request, *args, **kwargs):
         factory = factories.UserFactory()
-        response = factory.create(request.data)
+        response = factory.create(username=request.data.get("username"), email=request.data.get("email"),
+                                  password=request.data.get())
         if response.status:
             return self.success(status.HTTP_201_CREATED, instance=response.obj, serializer_class=self.serializer_class)
         return self.fail(status.HTTP_400_BAD_REQUEST, response.errors)

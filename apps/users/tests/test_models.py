@@ -84,13 +84,6 @@ def test_user_raw_creation(db, user_data):
     assert _user
     assert _user.check_password(user_data.password)
 
-
-def test_group_assigning(db, user):
-    user.save()
-    user, group = User.objects._assign_group(user, "testgroup")
-    assert user.groups.filter(pk=group.pk).exists()
-
-
 def test_regular_user_creation(db, user_data):
     _user = User.objects.create_user(password=user_data.password, email=user_data.email, username=user_data.username)
     assert _user
@@ -99,12 +92,11 @@ def test_regular_user_creation(db, user_data):
     assert _user.check_password(user_data.password)
 
 
-def test_regular_admin_creation(db, user_data):
+def test_staff_creation(db, user_data):
     _user = User.objects.create_staff(password=user_data.password, email=user_data.email,
                                       username=user_data.username)
     assert _user
     assert _user.is_staff and not _user.is_superuser
-    assert _user.groups.filter(name=settings.REGULAR_ADMIN_GROUP_NAME).exists()
     assert _user.check_password(user_data.password)
 
 

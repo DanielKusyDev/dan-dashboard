@@ -1,15 +1,16 @@
 import pytest
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 
-from apps.users import services
+from apps.users import services, factories
 
 User = get_user_model()
 
 
 @pytest.fixture
 def user_factory(db):
-    return services.UserFactory()
+    return factories.UserFactory()
 
 
 @pytest.fixture
@@ -33,37 +34,43 @@ def user_service(user):
     ("test123", "test@test.com", True),
     ("aa", "aa", False),
     ("", "", False),
-    ("testfixture", "test@test.com", False),
+    ("testfixture", "test@test.com", True),
 ])
-def test_base_user_factory_create(db, user_factory, username, email, expected_status, user_data):
-    User.objects.create(**user_data)
-    data = {"email": email, "username": username}
-    response = user_factory.create(data)
+def test_user_factory_create(db, user_factory, username, email, expected_status):
+    response = user_factory.create(email=email, username=username)
     assert response.status == expected_status
 
 
-def test_user_factory_create(user_factory, user_data):
-    response = user_factory.create(user_data)
-    assert isinstance(response.obj, User)
+def test_same_user_credentials_creation(db):
+    data = {"username": "test", "email": "email@com.pl", "password": "pass123!@#"}
+    User.objects.create(**data)
+    with pytest.raises(ValidationError):
+        User.objects.create_user(**data)
 
 
-@pytest.mark.parametrize("is_staff, is_superuser, group_name, factory", [
-    (True, False, settings.LOCAL_ADMIN_GROUP_NAME, services.LocalAdminFactory),
-    (True, False, settings.REGULAR_ADMIN_GROUP_NAME, services.RegularAdminFactory),
-    (True, True, settings.SUPERUSER_GROUP_NAME, services.SuperuserFactory),
+@pytest.mark.parametrize("is_staff, is_superuser, factory", [
+    (True, False, factories.StaffFactory),
+    (False, False, factories.UserFactory),
+    (True, True, factories.SuperuserFactory),
 ])
-def test_staff_factories_create(db, is_staff, is_superuser, group_name, factory):
-    data = {"username": "test", "password": "test123!@#", "email": "test@test.com"}
-    response = factory().create(data)
+def test_staff_factories_create(db, is_staff, is_superuser, factory):
+    password = "test123!@#"
+    response = factory().create(username="test", email="test@test.com", password=password)
+    assert response.status
     assert response.obj.is_staff == is_staff
     assert response.obj.is_superuser == is_superuser
-    assert response.obj.groups.filter(name=group_name).exists()
+    assert response.obj.check_password(password)
 
 
-def test_user_service_password_set(user, user_service):
-    response = user_service.set_password("test_user_service_password_set_1!")
-    assert response.status
-    assert response.obj == user
+@pytest.mark.parametrize("password, confirm_password, expected_status",[
+    ("test123!@#$%^&*", "test123!@#$%^&*", True),
+    ("!@#$%^&*", "test123!@#$%^&*", False),
+    ("", "", False),
+    ("11", "11", False),
+])
+def test_user_service_password_set(user_service, password, confirm_password, expected_status):
+    response = user_service.set_password(password, confirm_password)
+    assert response.status == expected_status
 
 
 def test_user_service_update(db, user_service):
