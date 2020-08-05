@@ -2,10 +2,11 @@ from collections import namedtuple
 from datetime import datetime
 
 import pytest
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.utils.timezone import get_current_timezone
+from django.utils.timezone import get_current_timezone, now
+
+from apps.users import models
 
 User = get_user_model()
 UserData = namedtuple("UserData", ["username", "email", "password"])
@@ -84,6 +85,7 @@ def test_user_raw_creation(db, user_data):
     assert _user
     assert _user.check_password(user_data.password)
 
+
 def test_regular_user_creation(db, user_data):
     _user = User.objects.create_user(password=user_data.password, email=user_data.email, username=user_data.username)
     assert _user
@@ -140,3 +142,17 @@ def test_active_and_suspended_users_only_query(db):
     ])
     assert User.objects.active_only().count() == 1
     assert User.objects.suspended_only().count() == 1
+
+
+def test_base_token_model_creation(user, freezer):
+    user.save()
+    activation_token = models.ActivationToken.objects.create(user=user)
+    assert activation_token.generated_at.time() == now().time()
+
+    reset_password_token = models.ResetPasswordToken.objects.create(user=user)
+    assert reset_password_token.generated_at.time() == now().time()
+
+
+def test_if_token_is_valid():
+    pass
+
