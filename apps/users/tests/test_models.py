@@ -1,7 +1,8 @@
 from collections import namedtuple
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.utils.timezone import get_current_timezone, now
@@ -21,6 +22,7 @@ def user_data(db):
 @pytest.fixture
 def user(db):
     _user = User(email="john@doe.com", username="john", password="test123!@#")
+    _user.save()
     return _user
 
 
@@ -131,7 +133,6 @@ def test_superusers_query(db):
 
 
 def test_non_staff_users_query(db, user):
-    user.save()
     assert User.objects.non_staff().count() == 1
 
 
@@ -145,7 +146,6 @@ def test_active_and_suspended_users_only_query(db):
 
 
 def test_base_token_model_creation(user, freezer):
-    user.save()
     activation_token = models.ActivationToken.objects.create(user=user)
     assert activation_token.generated_at.time() == now().time()
 
@@ -153,6 +153,38 @@ def test_base_token_model_creation(user, freezer):
     assert reset_password_token.generated_at.time() == now().time()
 
 
-def test_if_token_is_valid():
-    pass
+@pytest.mark.parametrize("today, generated_at, is_valid", [
+    ("2020-01-01 10:00", "2020-01-01 10:00", True),
+    ("2020-01-01 10:01", "2020-01-01 10:00", True),
+    ("2020-01-01 10:30", "2020-01-01 10:00", False),
+    ("2020-01-01 09:00", "2020-01-01 10:00", False),
+])
+def test_if_token_is_valid(freezer, user, today, generated_at, is_valid):
+    format = "%Y-%m-%d %H:%M"
+    freezer.move_to(datetime.strptime(generated_at, format))
+    activation_token = models.ActivationToken(user=user)
+    activation_token.save()
+    freezer.move_to(datetime.strptime(today, format))
+    assert activation_token.is_valid() == is_valid
 
+
+def test_default_activation_token_expiration(user, freezer):
+    activation_token = models.ActivationToken.objects.create(user=user)
+    freezer.move_to(now() + timedelta(**settings.USER_ACTIVATION_TOKEN_EXPIRATION))
+    assert not activation_token.is_valid()
+
+
+def test_default_reset_password_token_expiration(user, freezer):
+    activation_token = models.ResetPasswordToken.objects.create(user=user)
+    freezer.move_to(now() + timedelta(**settings.RESET_PASSWORD_TOKEN_EXPIRATION))
+    assert not activation_token.is_valid()
+
+
+def test_activation_token_length(user):
+    activation_token = models.ActivationToken.objects.create(user=user)
+    assert len(activation_token.token) == settings.ACTIVATION_TOKEN_LENGTH
+
+
+def test_reset_password_token_length(user):
+    reset_token = models.ResetPasswordToken.objects.create(user=user)
+    assert len(reset_token.token) == settings.ACTIVATION_TOKEN_LENGTH

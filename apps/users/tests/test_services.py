@@ -93,5 +93,5 @@ def test_service_user_deletion(db, user, user_service):
     assert not User.objects.filter(id=user_pk).exists()
 
 
-def test_user_registration():
-    assert 1 == 2
+# def test_user_registration():
+#     assert 1 == 2
