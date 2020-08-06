@@ -21,13 +21,18 @@ def user_data():
 @pytest.fixture
 def user(db, user_data):
     data = {"username": "testuserfixture", "password": "testuserf!xturep@ssw0rd", "email": "testuseremail@ex.com"}
+    user.save()
     return User(**data)
 
 
 @pytest.fixture
 def user_service(user):
-    user.save()
     return services.UserService(user)
+
+
+def test_base_user_factory():
+    with pytest.raises(TypeError):
+        factories.BaseUserFactory()
 
 
 @pytest.mark.parametrize("username, email, expected_status", [
@@ -62,7 +67,7 @@ def test_staff_factories_create(db, is_staff, is_superuser, factory):
     assert response.obj.check_password(password)
 
 
-@pytest.mark.parametrize("password, confirm_password, expected_status",[
+@pytest.mark.parametrize("password, confirm_password, expected_status", [
     ("test123!@#$%^&*", "test123!@#$%^&*", True),
     ("!@#$%^&*", "test123!@#$%^&*", False),
     ("", "", False),
@@ -86,12 +91,29 @@ def test_user_service_update(db, user_service):
 
 
 def test_service_user_deletion(db, user, user_service):
-    user.save()
     user_pk = user.pk
     response = user_service.delete()
     assert response.status
     assert not User.objects.filter(id=user_pk).exists()
 
 
-# def test_user_registration():
-#     assert 1 == 2
+def test_user_registration(db):
+    factory = factories.UserFactory()
+    response = factory.register("test123", "test123@test.com", password="pass")
+    assert response.status
+    assert not response.obj.check_password("pass")
+
+    response2 = factory.register("a", "a")
+    assert not response2.status
+
+
+@pytest.mark.parametrize("data, status", [
+    ({}, True),
+    ({"first_name": "test"}, True),
+    ({"aaa": 123}, False)
+])
+def test_profile_creation(db, data, status, user):
+    data["user"] = user
+    factory = factories.ProfileFactory()
+    response = factory.create(data)
+    assert response.status == status
