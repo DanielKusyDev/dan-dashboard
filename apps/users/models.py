@@ -147,6 +147,8 @@ class BaseToken(models.Model):
     ttl = None
 
     def is_valid(self):
+        if timezone.now() < self.generated_at:
+            return False
         return self.generated_at > timezone.now() - timezone.timedelta(**self.ttl)
 
     def __str__(self) -> str:
