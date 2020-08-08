@@ -6,9 +6,6 @@ from . import models
 
 
 class SetPasswordForm(forms.Form):
-    error_messages = {
-        'password_mismatch': _('The two password fields didn’t match.'),
-    }
     password = forms.CharField(required=True, strip=False,
                                widget=forms.PasswordInput(attrs={
                                    'placeholder': _('Password'),

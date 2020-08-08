@@ -21,8 +21,8 @@ def user_data():
 @pytest.fixture
 def user(db, user_data):
     data = {"username": "testuserfixture", "password": "testuserf!xturep@ssw0rd", "email": "testuseremail@ex.com"}
-    user.save()
-    return User(**data)
+    user = User.objects.create(**data)
+    return user
 
 
 @pytest.fixture
@@ -110,7 +110,7 @@ def test_user_registration(db):
 @pytest.mark.parametrize("data, status", [
     ({}, True),
     ({"first_name": "test"}, True),
-    ({"aaa": 123}, False)
+    ({"first_name": "a" * 1025}, False),
 ])
 def test_profile_creation(db, data, status, user):
     data["user"] = user
