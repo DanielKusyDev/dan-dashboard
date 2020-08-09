@@ -1,5 +1,5 @@
 {% extends "cms/raw_base.html" %}
-{% load i18n static form_utils %}
+{% load i18n static %}
 
 {% block content %}
       <div class="container mt-5">
@@ -15,8 +15,8 @@
                 <form method="POST">
                 {% csrf_token %}
                   <div class="form-group">
-                        <label for="{{ form.confirm_password.id_for_label }}" class="d-block">{{ form.password.label }}</label>
-                        {{ form.password|custom_attrs:"class: form-control pwstrength, data-indicator: pwindicator" }}
+                        <label for="{{ form.password.id_for_label }}" class="d-block">{{ form.password.label }}</label>
+                        {{ form.password }}
                         <div id="pwindicator" class="pwindicator">
                             <div class="bar"></div>
                             <div class="label"></div>
@@ -24,7 +24,7 @@
                   </div>
                 <div class="form-group">
                     <label for="{{ form.confirm_password.id_for_label }}" class="d-block">{{ form.confirm_password.label }}</label>
-                        {{ form.confirm_password|custom_attrs:"class: form-control pwstrength, data-indicator: pwindicator" }}
+                        {{ form.confirm_password }}
                 </div>
                 {% block card %}
                 {% endblock card %}

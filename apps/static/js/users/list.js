@@ -76,7 +76,7 @@ const usersDatatableBasicConfig = {
     order: [
         [1, "asc"]
     ],
-    ajax: Urls['users:users-list']() + "?format=datatables",
+    ajax: Urls['users:cms_api:users-list']() + "?format=datatables",
     createdRow: (row, data, index) => {
         $(row).data("elem-id", data.id);
         $(row).data("is_activated", data.is_activated);
@@ -101,7 +101,7 @@ window.usersDatatable = $('#main_users_table_id').DataTable({
 $(document).on('click', '#confirmDeletionButtonId', function () {
     $.ajax({
         async: false,
-        url: Urls["users:users-detail"]({"pk": selectedItemId}),
+        url: Urls["users:cms_api:users-detail"]({"pk": selectedItemId}),
         type: "DELETE",
     }).done(function (data) {
         iziSuccess(data.message)
@@ -114,7 +114,7 @@ $(document).on('click', '#confirmDeletionButtonId', function () {
 
 $(document).on('click', '.unsuspension', function () {
     if ($(this).parent("td").parent("tr").data("is_activated")) {
-        let url = Urls["users:users-unsuspend"]({"pk": selectedItemId});
+        let url = Urls["users:cms_api:users-unsuspend"]({"pk": selectedItemId});
         url = url.replace("//", "/");
         $.ajax({
             url: url,
@@ -141,7 +141,7 @@ $(document).on('click', '.unsuspension', function () {
 $(document).on('click', '.suspension', function () {
     if (check_if_selected_user_is_logged_user(selectedItemId))
         return;
-    let url = Urls["users:users-suspend"]({"pk": selectedItemId});
+    let url = Urls["users:cms_api:users-suspend"]({"pk": selectedItemId});
     url = url.replace("//", "/");
     $.ajax({
         url: url,
@@ -197,7 +197,7 @@ $(document).on("click", "#sendMailButtonId", function (event) {
 
 $(document).on("submit", "#addUserFormId", function (event) {
     event.preventDefault();
-    const url = Urls["users:users-list"]();
+    const url = Urls["users:cms_api:users-list"]();
     const jsonToSend = {
         "username": $("#id_username").val(),
         "email": $("#id_email").val()
