@@ -54,17 +54,15 @@ def test_user_settings_form(db, image):
     form = forms.UserSettingsForm(instance=settings, data={"default_avatar": image.name},
                                   files={"default_avatar": image})
     assert form.is_valid()
-    settings = form.save()
-    assert getattr(settings, "default_avatar")
+    assert form.cleaned_data["default_avatar"] == image
 
 
 def test_user_settings_form_cleaning_data(db, image):
     form = forms.UserSettingsForm(data={"default_avatar": image.name, "clear_default_avatar": True},
                                   files={"default_avatar": image})
     assert form.is_valid()
-    settings = form.save()
-    with pytest.raises(ValueError) as e:
-        assert not settings.default_avatar.file
+    assert not hasattr(form.cleaned_data, "default_avatar")
+
 
 
 def test_profile_form():

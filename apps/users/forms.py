@@ -6,19 +6,29 @@ from . import models
 
 
 class SetPasswordForm(forms.Form):
-    password = forms.CharField(required=True, strip=False,
-                               widget=forms.PasswordInput(attrs={
-                                   'placeholder': _('Password'),
-                                   "class": "form-control pwstrength",
-                                   "data-indicator": "pwindicator"
-                               }))
+    password = forms.CharField(
+        required=True,
+        strip=False,
+        widget=forms.PasswordInput(attrs={
+            'placeholder': _('Password'),
+            "class": "form-control pwstrength",
+            "data-indicator": "pwindicator",
+        }))
 
-    confirm_password = forms.CharField(required=True, strip=False,
-                                       widget=forms.PasswordInput(attrs={'placeholder': _('Confirm password'),
-                                                                         "class": "form-control"}), )
+    confirm_password = forms.CharField(
+        required=True,
+        strip=False,
+        widget=forms.PasswordInput(attrs={
+            'placeholder': _('Password'),
+            "class": "form-control pwstrength",
+            "data-indicator": "pwindicator",
+        }))
 
 
 class RegistrationForm(forms.ModelForm):
+    email = forms.EmailField(widget=forms.EmailInput(attrs={"class": "form-control"}))
+    username = forms.CharField(widget=forms.TextInput(attrs={"class": "form-control"}))
+
     class Meta:
         model = models.User
         fields = ["email", "username"]
@@ -35,9 +45,14 @@ class ChangePasswordForm(SetPasswordForm):
 
 
 class ForgotPasswordForm(forms.ModelForm):
-    email = forms.EmailField(widget=forms.EmailInput(attrs={"placeholder": _("Email")}),
-                             label=_("Email"),
-                             required=True)
+    email = forms.EmailField(label=_("Email"),
+                             required=True,
+                             widget=forms.EmailInput(attrs={
+                                 "placeholder": _("Email"),
+                                 "class": "form-control",
+                                 "tabindex": 1,
+                                 "autofocus": True
+                             }))
 
     class Meta:
         model = models.User

@@ -7,12 +7,12 @@ from rest_framework.decorators import action
 from rest_framework.mixins import ListModelMixin, DestroyModelMixin
 
 from common import swagger
-from . import serializers, models, factories, services
-from ..cms.views import CMSViewSet
+from apps.users import serializers, models, factories, services
+from apps.cms.views import CMSViewSet
 
 
-class UserViewSet(ListModelMixin, DestroyModelMixin, CMSViewSet):
-    serializer_class = serializers.UserListSerializer
+class CMSUserViewSet(ListModelMixin, DestroyModelMixin, CMSViewSet):
+    serializer_class = serializers.CMSUserSerializer
     queryset = models.User.objects.all()
     http_method_names = ["get", "post", "delete"]
     permission_required = ["cms.change_settings"]

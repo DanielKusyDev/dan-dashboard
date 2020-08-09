@@ -1,18 +1,20 @@
-from django.urls import path, include
-from oauth2_provider import views as oauth2_views
-from . import views
+from django.urls import path
+from .views import cms_views, api_views
 
 app_name = "dan_auth"
 
-urlpatterns = [
-    path("login/", views.LoginView.as_view(), name="login"),
-    path("logout/", views.LogoutView.as_view(), name="logout"),
-
-    # oauth2
-    path('oauth2/', include('oauth2_provider.urls', namespace='oauth2_provider')),
-    path('authorize/', oauth2_views.AuthorizationView.as_view(), name="authorize"),
-    path('token/', oauth2_views.TokenView.as_view(), name="token"),
-    path('revoke-token/', oauth2_views.RevokeTokenView.as_view(), name="revoke-token"),
+cms_patterns = [
+    path("login/", cms_views.LoginView.as_view(), name="login"),
+    path("logout/", cms_views.LogoutView.as_view(), name="logout"),
 ]
 
+api_patterns = [
+    # oauth2
+    path("api/token/", api_views.TokenView.as_view(), name="token"),
+    path("api/revoke_token/", api_views.RevokeTokenView.as_view(), name="revoke-token"),
+    path("api/refresh_token/", api_views.RefreshTokenView.as_view(), name="refresh-token"),
+]
+
+
+urlpatterns = cms_patterns + api_patterns
 

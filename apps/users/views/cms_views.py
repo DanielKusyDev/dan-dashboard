@@ -7,7 +7,7 @@ from django.utils.translation import ugettext_lazy as _
 from django.views.generic import FormView
 
 from apps.cms.views import CMSView, CoreSettingsDetailsView, CMSNoAuthView
-from . import forms, models, services, factories
+from apps.users import forms, models, services, factories
 
 
 class UserView(CMSView):
