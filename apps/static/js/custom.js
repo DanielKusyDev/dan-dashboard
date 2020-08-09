@@ -145,23 +145,3 @@ function arrayRemove(arr, value) {
         return elem != value;
     });
 }
-
-// function getVideoImage(path, callback) {
-//     var me = this, video = document.createElement('video');
-//     video.onloadedmetadata = function () {
-//         const rand = Math.round(Math.random() * this.duration * 1000) + 1;
-//         this.currentTime = rand / 1000;
-//     };
-//     video.onseeked = function (e) {
-//         var canvas = document.createElement('canvas');
-//         canvas.height = video.videoHeight;
-//         canvas.width = video.videoWidth;
-//         var ctx = canvas.getContext('2d');
-//         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-//         callback.call(me, canvas.toDataURL());
-//     };
-//     video.onerror = function (e) {
-//         callback.call(me, undefined, undefined, e);
-//     };
-//     video.src = path;
-// }
