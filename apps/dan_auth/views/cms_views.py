@@ -6,8 +6,8 @@ from django.urls import reverse
 from django.views.generic import FormView
 
 from apps.cms.views import CMSNoAuthView, CMSView
-from . import forms
-from .services import AuthService
+from apps.dan_auth import forms
+from apps.dan_auth.services import AuthService
 
 User = get_user_model()
 
