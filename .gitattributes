@@ -1,3 +1,2 @@
 /* linguist-vendored
-static -linguist-vendored
-/apps/static/ -linguist-vendored
+/apps/static/* -linguist-vendored
