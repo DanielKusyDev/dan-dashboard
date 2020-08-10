@@ -1,2 +1,2 @@
-/* linguist-vendored
-/apps/static/* -linguist-vendored
+; /* linguist-vendored
+apps/static/* linguist-vendored=true
