@@ -1,0 +1,26 @@
+{% load i18n %}
+
+<div class="modal fade" tabindex="-1" role="dialog" id="addFileModal" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="card card-primary">
+                <div class="card-header modal-header">
+                    <h4>{% trans "Upload videos" %}</h4>
+                    <button type="button" class="close pull-right" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <form id="uploadFileForm" class="dropzone" action="{% url 'files:cms_api:videos-list' %}" method="post">
+                        {% csrf_token %}
+                    </form>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-whitesmoke br">
+                <button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Close" %}</button>
+                <button type="submit" class="btn btn-primary" id="confirmUpload">{% trans "Upload" %}</button>
+            </div>
+        </div>
+    </div>
+</div>

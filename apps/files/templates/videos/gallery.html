@@ -1,0 +1,16 @@
+{% extends "images/base_gallery.html" %}
+{% load i18n static %}
+
+{% block header %}
+    <h1>{% trans "Videos" %}</h1>
+{% endblock header %}
+
+{% block additional_html %}
+    {% include 'videos/snippets/add_video.html' %}
+{% endblock additional_html %}
+
+
+{% block gallery_js %}
+    <script type="text/javascript" src="{% static 'js/files/video_gallery.js' %}"></script>
+    <script type="text/javascript" src="{% static 'js/files/base_gallery.js' %}"></script>
+{% endblock gallery_js %}

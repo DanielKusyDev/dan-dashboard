@@ -35,15 +35,17 @@ def get_debug_urls():
 
 urlpatterns = [
     *get_debug_urls(),
-    path('api-auth/', include('rest_framework.urls')),
-    url(r'^jsreverse/$', urls_js, name='js_reverse'),
     *staticfiles_urlpatterns(),
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),
+
+    path('api-auth/', include('rest_framework.urls')),
+    url(r'^jsreverse/$', urls_js, name='js_reverse'),
 
     path("", include("apps.cms.urls", namespace="cms")),
     path("auth/", include("apps.dan_auth.urls", namespace="dan_auth")),
     path("users/", include("apps.users.urls", namespace="users")),
     path("mails/", include("apps.mails.urls", namespace="mails")),
+    path("files/", include("apps.files.urls", namespace="files")),
 ]
 
 handler403 = "apps.cms.views.handler403"

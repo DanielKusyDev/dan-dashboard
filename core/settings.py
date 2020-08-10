@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "apps.users",
     "apps.dan_auth",
     "apps.mails",
+    "apps.files",
 ]
 
 

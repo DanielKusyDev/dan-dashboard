@@ -98,7 +98,7 @@ $('.modal').on('shown.bs.modal', function (e) {
 
 const iziErrorXHR = (jqXHR) => {
     let body = errorIziBody;
-    if (jqXHR.hasOwnProperty("responseJSON") && jqXHR.responseJSON.hasOwnProperty("error")) {
+    if (jqXHR.hasOwnProperty("responseJSON") && jqXHR.responseJSON.hasOwnProperty("errors")) {
         let error = jqXHR.responseJSON.error;
         if (typeof error == "string") {
             body.message = error;

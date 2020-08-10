@@ -1,5 +1,4 @@
 import rules
-from django.conf import settings
 
 
 def perms_required(perm_rules: list = None, obj=rules.predicates.NO_VALUE):

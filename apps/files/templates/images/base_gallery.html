@@ -1,0 +1,77 @@
+{% extends 'cms/base.html' %}
+{% load i18n static %}
+
+{% block css %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.css">
+    <link href="{% static 'css/mricode.pagination.css' %}" rel="stylesheet">
+    <link href="{% static 'dropzone/dropzone.css' %}" rel="stylesheet">
+{% endblock %}
+
+
+{% block content %}
+
+    <template id="galleryItemTemplateId">
+        <figure class="figure" data-toggle="tooltip" data-placement="top" data-delay='{"show":"300"}'>
+            <a class="gallery-item-a" data-loop="true">
+                <div class="gallery-item">
+                    <div style="z-index: 2; position: sticky; display: none"><i
+                            class="far fa-times-circle delete-icon"></i></div>
+                </div>
+            </a>
+            <figcaption class="gallery-item-caption">25 Jan 2020</figcaption>
+        </figure>
+    </template>
+
+    <div class="row">
+        <div class="col">
+            <div class="button_before_card row">
+                <div class="col">
+                    <button class="btn btn-primary" data-toggle="modal" data-target="#addFileModal">
+                        <i class="fas fa-plus-circle" style="padding-right: 5px"></i>{% trans "Upload" %}
+                    </button>
+                    <button class="btn btn-danger" id="selectForDeletionId">
+                        <i class="fas fa-trash" style="padding-right: 5px"></i>
+                        <span>{% trans "Delete" %}</span>
+                    </button>
+                </div>
+                <div class="offset-3 offset-sm-3 offset-md-4 offset-xl-5">
+                    <ul id="pagination" class="pagination marginBottom"></ul>
+                </div>
+            </div>
+            <div class="row button_before_card" id="afterSelectionButtons" style="display: none">
+                <div class="col">
+                    <button class="btn btn-info" id="selectAllButton">
+                        <i class="fas fa-check-circle" style="padding-right: 5px"></i>{% trans "Select all" %}
+                    </button>
+                    <button class="btn btn-danger" id="confirmDeletionBtnId">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="gallery gallery-lg">
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+{% endblock content %}
+
+{% block js %}
+    <script>
+        const maxFileSize = "{{ max_file_size }}";
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.min.js"></script>
+    <script src="{% static 'js/jquery.twbsPagination.js' %}"></script>
+    <script src="{% static 'dropzone/dropzone.js' %}"></script>
+
+    {% block gallery_js %}
+    {% endblock gallery_js %}
+
+{% endblock js %}
+

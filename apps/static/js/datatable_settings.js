@@ -62,7 +62,7 @@ $(document).on("click", "#executeActionId", function () {
         });
         return;
     }
-    if (checked_checkboxes.length <= 0) {
+    else if (checked_checkboxes.length <= 0) {
         iziToast.warning({
             ...warningIziBody,
             "message": "You must select at least one item to proceed."

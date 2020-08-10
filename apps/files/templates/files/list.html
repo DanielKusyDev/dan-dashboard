@@ -1,0 +1,72 @@
+{% extends 'cms/base.html' %}
+{% load i18n static %}
+
+{% block header %}
+    <h1>{% trans "Files" %}</h1>
+{% endblock header %}
+
+{% block css %}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet"/>
+    <link href="{% static 'dropzone/basic.css' %}" rel="stylesheet">
+    <link href="{% static 'dropzone/dropzone.css' %}" rel="stylesheet">
+    <style>
+        .dropzone-previews {
+            height: 200px;
+            width: 500px;
+            border: dashed 1px red;
+            background-color: lightblue;
+        }
+    </style>
+{% endblock css %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="button_before_card">
+                    <button class="btn btn-primary" id="uploadFileId" data-toggle="modal"
+                            data-target="#uploadFileModal">
+                        <i class="fas fa-plus-circle" style="padding-right: 5px"></i>{% trans "Upload" %}
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped" style="width: 100%" id="mainTableId">
+                            <thead>
+                            <tr>
+                                <th class="text-center">
+                                    <div class="custom-checkbox custom-control">
+                                        <input type="checkbox" data-checkboxes="mygroup" data-checkbox-role="dad"
+                                               class="custom-control-input" id="checkbox-all">
+                                        <label id="id_mainCheckboxLabel" for="checkbox-all"
+                                               class="custom-control-label">&nbsp;</label>
+                                    </div>
+                                </th>
+                                <th>{% trans "Name" %}</th>
+                                <th>{% trans "Size" %}</th>
+                                <th>{% trans "Uploaded at" %}</th>
+                                <th>{% trans "Uploaded by" %}</th>
+                                <th>{% trans "Actions" %}</th>
+                            </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block additional_html %}
+    {% include 'files/snippets/add_file_modal.html' %}
+    {% include 'files/snippets/delete_file_modal.html' %}
+{% endblock additional_html %}
+
+{% block js %}
+    <script>
+        const maxFileSize = "{{ max_file_size }}";
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+    <script src="{% static 'dropzone/dropzone.js' %}"></script>
+    <script src="{% static 'js/jszip.js' %}"></script>
+    <script type="text/javascript" src="{% static 'js/files/files.js' %}"></script>
+{% endblock %}
