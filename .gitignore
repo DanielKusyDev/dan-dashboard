@@ -224,6 +224,6 @@ deploy/logs
 
 # Static
 /static/
-
+/media/
 
 bitbucket-pipelines.yml
