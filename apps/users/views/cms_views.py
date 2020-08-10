@@ -77,7 +77,7 @@ class RegisterView(CMSNoAuthView, FormView):
             "email": request.POST.get("email"),
             "is_active": False,
         }
-        response = factory.register(data)
+        response = factory.register(**data)
         if response.status:
             service = services.UserActiveStatusService(instance=response.obj)
             activation_response = service.create_activation_token()
