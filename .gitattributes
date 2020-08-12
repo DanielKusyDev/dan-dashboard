@@ -1,3 +1,2 @@
-apps/static/* -linguist-vendored=false
-apps/static/* -linguist-generated=false
-apps/static/js/files/base_gallery.js -linguist-generated=false
+apps/static/* linguist-vendored
+apps/static/js/files/base_gallery.js -linguist-vendored
