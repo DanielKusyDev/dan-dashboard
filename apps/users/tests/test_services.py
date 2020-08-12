@@ -1,8 +1,13 @@
+from contextlib import nullcontext
+
 import pytest
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
-from apps.users import services, factories
+from apps.users import services, factories, mixins
+from apps.users.models import ResetPasswordToken
 
 User = get_user_model()
 
@@ -96,6 +101,29 @@ def test_service_user_deletion(db, user, user_service):
     assert not User.objects.filter(id=user_pk).exists()
 
 
+@pytest.mark.parametrize("password, context", [
+    ("password", pytest.raises(ValidationError)),
+    ("123", pytest.raises(ValidationError)),
+    ("", pytest.raises(ValidationError)),
+    ("pass", pytest.raises(ValidationError)),
+    ("password123!@#", nullcontext()),
+    ("jSu7rD3#doo@!0ll$", nullcontext())
+])
+def test_service_password_validation(password, context, user):
+    service = services.UserService(user)
+    with context:
+        service._validate_passwords(password, password)
+
+
+def test_service_old_password_validation(user):
+    password = "oldpassword123!@#"
+    user.set_password(password)
+    service = services.UserService(user)
+    assert service._validate_old_password(password) is None
+    with pytest.raises(ValidationError):
+        service._validate_old_password("newpassword")
+
+
 def test_user_registration(db):
     factory = factories.UserFactory()
     response = factory.register("test123", "test123@test.com", password="pass")
@@ -105,6 +133,42 @@ def test_user_registration(db):
     response2 = factory.register("a", "a")
     assert not response2.status
 
+
+def test_changing_password(user):
+    password = "passwd123!@#"
+    user.set_password(password)
+    service = services.UserService(user)
+    assert not service.change_password(password, password, password).status
+    assert not service.change_password("wrongnewpasswd123!@#", "newpasswd123!@#", password).status
+    assert service.change_password("newpasswd123!@#", "newpasswd123!@#", password).status
+
+
+def test_token_service_mixin(user, freezer):
+    mixin = mixins.TokenServiceMixin()
+    token = ResetPasswordToken.objects.create(token="abc", user=user)
+    now = timezone.now() + timezone.timedelta(**settings.RESET_PASSWORD_TOKEN_EXPIRATION)
+    freezer.move_to(now)
+    with pytest.raises(ValidationError):
+        mixin.validate_token(token)
+
+    now = now - timezone.timedelta(minutes=1)
+    freezer.move_to(now)
+    with nullcontext:
+        mixin.validate_token(token)
+
+
+def test_reset_password(user):
+    service = services.UserService(user)
+    assert not service.reset_password("a", "a").status
+
+    ResetPasswordToken(token="ddd", user=user)
+    service.instance = user
+    password = "passwd123!@#"
+    response = service.reset_password(password, password)
+    assert response.status
+    assert isinstance(response.obj, User)
+    assert response.obj.check_password(password)
+    assert not ResetPasswordToken.objects.filter(token="ddd")
 
 @pytest.mark.parametrize("data, status", [
     ({}, True),

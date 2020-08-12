@@ -34,7 +34,7 @@ class UserService(mixins.TokenServiceMixin, ModelService):
 
     def _validate_passwords(self, password: str, confirm_password: str):
         if password != confirm_password:
-            raise ValidationError(_("The two password fields didn’t match"))
+            raise ValidationError(_("The two password fields did not match"))
         validate_password(password)
 
     def _validate_old_password(self, password: str):
@@ -45,6 +45,8 @@ class UserService(mixins.TokenServiceMixin, ModelService):
     def change_password(self, password: str, confirm_password: str, old_password: str):
         try:
             self._validate_old_password(old_password)
+            if old_password == password:
+                raise ValidationError({"password": ["New password must differ from the old one."]})
         except ValidationError as e:
             return ServiceResponse(False, errors=e.messages)
         else:
@@ -53,7 +55,7 @@ class UserService(mixins.TokenServiceMixin, ModelService):
     @single_instance_only
     def reset_password(self, password: str, confirm_password: str):
         try:
-            self.validate_token(self.instance.resetpasswordtoken.token)
+            self.validate_token(self.instance.resetpasswordtoken)
             self._validate_passwords(password, confirm_password)
         except ValidationError as e:
             return ServiceResponse(False, errors=e.messages)
@@ -96,7 +98,7 @@ class UserActiveStatusService(mixins.TokenServiceMixin, ModelService):
     @single_instance_only
     def activate(self, password: str, confirm_password: str):
         try:
-            self.validate_token(self.instance.activationtoken.token)
+            self.validate_token(self.instance.activationtoken)
         except ValidationError as e:
             return ServiceResponse(False, errors=e.messages)
         else:
