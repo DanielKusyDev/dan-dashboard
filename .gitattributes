@@ -1,1 +1,2 @@
-apps/static/* -linguist-vendored
+apps/static/* -linguist-vendored=false
+apps/static/* -linguist-generated=false
