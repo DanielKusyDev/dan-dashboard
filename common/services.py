@@ -11,16 +11,6 @@ class ServiceError(Exception):
     pass
 
 
-def single_instance_only(fn):
-    @functools.wraps(fn)
-    def wrapper(*args, **kwargs):
-        if args[0].many:
-            raise ServiceError("Method not allowed with many=True")
-        return fn(*args, **kwargs)
-
-    return wrapper
-
-
 class ServiceResponse(object):
     def __init__(self, status: bool, obj: object = None, message: object = None, errors=()):
         self.status = status
@@ -57,7 +47,6 @@ class ModelService(abc.ABC):
     def _customize_instance_before_clean(self, data) -> Model:
         return self.instance
 
-    @single_instance_only
     def update(self, data):
         for attr_name, value in data.items():
             setattr(self.instance, attr_name, value)

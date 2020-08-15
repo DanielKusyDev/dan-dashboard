@@ -4,6 +4,7 @@ from django.contrib.auth.models import PermissionsMixin, Group
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
 
 from apps.cms.models import SingletonModel
@@ -153,6 +154,10 @@ class BaseToken(models.Model):
 
     def __str__(self) -> str:
         return str(self.token)
+
+    def save(self, **kwargs):
+        self.generated_at = now()
+        return super(BaseToken, self).save(**kwargs)
 
     class Meta:
         abstract = True

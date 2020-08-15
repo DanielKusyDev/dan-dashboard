@@ -6,7 +6,8 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from apps.users import services, factories, mixins
+from apps.mails.services import MailService
+from apps.users import services, factories, mixins, models
 from apps.users.models import ResetPasswordToken
 
 User = get_user_model()
@@ -153,22 +154,21 @@ def test_token_service_mixin(user, freezer):
 
     now = now - timezone.timedelta(minutes=1)
     freezer.move_to(now)
-    with nullcontext:
+    with nullcontext():
         mixin.validate_token(token)
 
 
 def test_reset_password(user):
+    ResetPasswordToken.objects.create(user=user, token="ddd")
     service = services.UserService(user)
     assert not service.reset_password("a", "a").status
-
-    ResetPasswordToken(token="ddd", user=user)
-    service.instance = user
     password = "passwd123!@#"
     response = service.reset_password(password, password)
     assert response.status
     assert isinstance(response.obj, User)
     assert response.obj.check_password(password)
     assert not ResetPasswordToken.objects.filter(token="ddd")
+
 
 @pytest.mark.parametrize("data, status", [
     ({}, True),
@@ -180,3 +180,58 @@ def test_profile_creation(db, data, status, user):
     factory = factories.ProfileFactory()
     response = factory.create(data)
     assert response.status == status
+
+
+def test_activation_email_creation(user):
+    token = models.ActivationToken.objects.create(user=user)
+    service = services.UserActiveStatusService(user)
+    response = service.create_activation_email(token)
+    assert response.status
+    assert isinstance(response.obj, MailService)
+    assert response.obj.mail_instance
+    content = response.obj.mail_instance.raw_product.content
+    assert token.token in content.body
+
+
+@pytest.mark.parametrize("is_active, status", [(True, False), (False, True)])
+def test_activation_token_creation(user, is_active, status, freezer):
+    user.is_active = is_active
+    user.save()
+    service = services.UserActiveStatusService(user)
+    response = service.create_activation_token()
+    assert response.status == status
+
+    if response.status:
+        token = models.ActivationToken.objects.filter(user=user).first()
+        assert token
+        assert token.generated_at == timezone.now()
+
+
+def test_user_activation(user):
+    user.is_active = False
+    user.save()
+    service = services.UserActiveStatusService(user)
+    service.create_activation_token()
+    passwd = "passwd123!@#"
+    response = service.activate(passwd, passwd)
+    assert response.status
+    assert response.obj.is_active
+    assert not models.ResetPasswordToken.objects.filter(user=user)
+    assert response.obj.check_password(passwd)
+
+
+def test_suspension(user, freezer):
+    service = services.UserActiveStatusService(user)
+    period = {"days": 100}
+    response = service.suspend(period=period)
+    assert response.status
+    assert not response.obj.is_active
+    assert response.obj.suspended_to.date() == (timezone.now() + timezone.timedelta(**period)).date()
+
+
+def test_unsuspension(user, freezer):
+    service = services.UserActiveStatusService(user)
+    response = service.unsuspend()
+    assert response.status
+    assert response.obj.is_active
+    assert not response.obj.suspended_to
