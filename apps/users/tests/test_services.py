@@ -3,6 +3,7 @@ from contextlib import nullcontext
 import pytest
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
@@ -185,7 +186,7 @@ def test_profile_creation(db, data, status, user):
 def test_activation_email_creation(user):
     token = models.ActivationToken.objects.create(user=user)
     service = services.UserActiveStatusService(user)
-    response = service.create_activation_email(token)
+    response = service.create_activation_email()
     assert response.status
     assert isinstance(response.obj, MailService)
     assert response.obj.mail_instance
@@ -235,3 +236,52 @@ def test_unsuspension(user, freezer):
     assert response.status
     assert response.obj.is_active
     assert not response.obj.suspended_to
+
+
+def test_reset_password_token_creation(user, freezer):
+    service = services.ForgotPasswordService(user)
+    response = service.create_reset_password_token()
+    assert response.status
+    token = models.ResetPasswordToken.objects.filter(user=user).first()
+    assert token
+    assert token.generated_at == timezone.now()
+
+
+def test_reset_password_email_creation(user):
+    token = models.ResetPasswordToken.objects.create(user=user)
+    service = services.ForgotPasswordService(user)
+    response = service.create_reset_password_email()
+    assert response.status
+    assert isinstance(response.obj, MailService)
+    assert response.obj.mail_instance
+    content = response.obj.mail_instance.raw_product.content
+    assert token.token in content.body
+
+
+def test_adding_to_group(user):
+    service = services.GroupService(user)
+    group_name = "newgroup"
+    assert not Group.objects.filter(name=group_name)
+    assert not service.add_to_group(name=group_name, get_or_create=False).status
+    assert service.add_to_group(name=group_name, get_or_create=True).status
+    assert user.groups.filter(name=group_name)
+
+
+def test_removing_from_group(user):
+    group_name = "newgroup"
+    g = Group.objects.create(name=group_name)
+    g.user_set.add(user)
+    service = services.GroupService(user)
+    assert service.remove_from_group(name=group_name)
+    assert not user.groups.filter(name=group_name)
+
+
+def test_moving_from_group_to_another(user):
+    g1_name = "group1"
+    g2_name = "group2"
+    groups = Group.objects.bulk_create([Group(name=g1_name), Group(name=g2_name)])
+    groups[0].user_set.add(user)
+    service = services.GroupService(user)
+    assert service.move_from_to_group(g1_name, g2_name).status
+    assert user not in groups[0].user_set.all()
+    assert user in groups[1].user_set.all()

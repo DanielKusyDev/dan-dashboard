@@ -70,7 +70,8 @@ class UserService(mixins.TokenServiceMixin, ModelService):
 
 class UserActiveStatusService(mixins.TokenServiceMixin, ModelService):
 
-    def create_activation_email(self, activation_token):
+    def create_activation_email(self):
+        activation_token = self.instance.activationtoken
         template_path = TemplateSettings.load().account_activation
         context = {
             "username": self.instance.username,
@@ -134,13 +135,9 @@ class ForgotPasswordService(ModelService):
         return ServiceResponse(True, obj=mail_service)
 
 
-class GroupService(object):
+class GroupService(ModelService):
 
-    def _normalize_users(self, users):
-        return [users] if isinstance(users, User) else users
-
-    def add_to_group(self, users: Union[User, List[User], QuerySet], get_or_create: bool = False, **kwargs):
-
+    def add_to_group(self, get_or_create: bool = False, **kwargs):
         if get_or_create:
             group, create = Group.objects.get_or_create(**kwargs)
         else:
@@ -148,24 +145,20 @@ class GroupService(object):
                 group = Group.objects.get(**kwargs)
             except Group.DoesNotExist as e:
                 return ServiceResponse(False, errors=e)
-
-        users = self._normalize_users(users)
-        group.user_set.add(*users)
+        group.user_set.add(self.instance)
         return ServiceResponse(True, obj=group)
 
-    def remove_from_group(self, users, **kwargs):
+    def remove_from_group(self, **kwargs):
         try:
             group = Group.objects.get(**kwargs)
         except Group.DoesNotExist as e:
             return ServiceResponse(False, errors=e)
-
-        users = self._normalize_users(users)
-        group.user_set.remove(*users)
+        group.user_set.remove(self.instance)
         return ServiceResponse(True, obj=group)
 
-    def move_from_to_group(self, src_group_name, dst_group_name, users, get_or_create=True):
-        remove_response = self.remove_from_group(users, name=src_group_name)
-        add_response = self.add_to_group(users, name=dst_group_name, get_or_create=get_or_create)
+    def move_from_to_group(self, src_group_name, dst_group_name, get_or_create=True):
+        remove_response = self.remove_from_group(name=src_group_name)
+        add_response = self.add_to_group(name=dst_group_name, get_or_create=get_or_create)
         if remove_response.status and add_response.status:
             return add_response
 
