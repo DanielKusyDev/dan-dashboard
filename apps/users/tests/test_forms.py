@@ -57,12 +57,15 @@ def test_user_settings_form(db, image):
     assert form.cleaned_data["default_avatar"] == image
 
 
+
 def test_user_settings_form_cleaning_data(db, image):
     form = forms.UserSettingsForm(data={"default_avatar": image.name, "clear_default_avatar": True},
                                   files={"default_avatar": image})
     assert form.is_valid()
     assert not hasattr(form.cleaned_data, "default_avatar")
 
+    settings = form.save()
+    assert not settings.default_avatar
 
 
 def test_profile_form():
@@ -72,3 +75,4 @@ def test_profile_form():
     assert form.data == profile_data
     for field_name, value in profile_data.items():
         assert form.data[field_name] == value
+

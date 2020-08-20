@@ -13,7 +13,7 @@ from django.utils.translation import ugettext_lazy as _
 
 from apps.mails.models import TemplateSettings
 from apps.mails.services import MailService
-from common.services import ServiceResponse, single_instance_only, ModelService
+from common.services import ServiceResponse, ModelService
 from . import models, mixins
 
 User = get_user_model()
@@ -21,7 +21,6 @@ User = get_user_model()
 
 class UserService(mixins.TokenServiceMixin, ModelService):
 
-    @single_instance_only
     def set_password(self, password: str, confirm_password: str):
         try:
             self._validate_passwords(password, confirm_password)
@@ -34,26 +33,26 @@ class UserService(mixins.TokenServiceMixin, ModelService):
 
     def _validate_passwords(self, password: str, confirm_password: str):
         if password != confirm_password:
-            raise ValidationError(_("The two password fields didn’t match"))
+            raise ValidationError(_("The two password fields did not match"))
         validate_password(password)
 
     def _validate_old_password(self, password: str):
         if not self.instance.check_password(password):
             raise ValidationError(_("Password does not match."))
 
-    @single_instance_only
     def change_password(self, password: str, confirm_password: str, old_password: str):
         try:
             self._validate_old_password(old_password)
+            if old_password == password:
+                raise ValidationError({"password": ["New password must differ from the old one."]})
         except ValidationError as e:
             return ServiceResponse(False, errors=e.messages)
         else:
             return self.set_password(password, confirm_password)
 
-    @single_instance_only
     def reset_password(self, password: str, confirm_password: str):
         try:
-            self.validate_token(self.instance.resetpasswordtoken.token)
+            self.validate_token(self.instance.resetpasswordtoken)
             self._validate_passwords(password, confirm_password)
         except ValidationError as e:
             return ServiceResponse(False, errors=e.messages)
@@ -71,8 +70,8 @@ class UserService(mixins.TokenServiceMixin, ModelService):
 
 class UserActiveStatusService(mixins.TokenServiceMixin, ModelService):
 
-    @single_instance_only
-    def send_activation_email(self, activation_token):
+    def create_activation_email(self):
+        activation_token = self.instance.activationtoken
         template_path = TemplateSettings.load().account_activation
         context = {
             "username": self.instance.username,
@@ -82,9 +81,8 @@ class UserActiveStatusService(mixins.TokenServiceMixin, ModelService):
         mail_service = MailService()
         mail_service.build_template_mail(to=self.instance.email, subject=subject,
                                          template_path=template_path, context=context)
-        mail_service.send()
+        return ServiceResponse(True, obj=mail_service)
 
-    @single_instance_only
     def create_activation_token(self):
         if self.instance.is_active:
             return ServiceResponse(False, errors=[_("Given User is active already.")])
@@ -93,10 +91,9 @@ class UserActiveStatusService(mixins.TokenServiceMixin, ModelService):
         activation_token.save()
         return ServiceResponse(True, obj=activation_token)
 
-    @single_instance_only
     def activate(self, password: str, confirm_password: str):
         try:
-            self.validate_token(self.instance.activationtoken.token)
+            self.validate_token(self.instance.activationtoken)
         except ValidationError as e:
             return ServiceResponse(False, errors=e.messages)
         else:
@@ -109,28 +106,24 @@ class UserActiveStatusService(mixins.TokenServiceMixin, ModelService):
                 return ServiceResponse(True, obj=self.instance)
             return ServiceResponse(False, errors=[*set_password_response.errors, *update_response.errors])
 
-    @single_instance_only
     def suspend(self, period=settings.DEFAULT_SUSPENSION_PERIOD):
         user_service = UserService(self.instance)
         return user_service.update({"suspended_to": now() + timedelta(**period), "is_active": False})
 
-    @single_instance_only
     def unsuspend(self):
         user_service = UserService(self.instance)
-        return user_service.update({"is_active": False, "suspended_to": None})
+        return user_service.update({"is_active": True, "suspended_to": None})
 
 
 class ForgotPasswordService(ModelService):
 
-    @single_instance_only
     def create_reset_password_token(self):
         token, created = models.ResetPasswordToken.objects.get_or_create(user=self.instance)
         token.generated_at = now()
         token.save()
         return ServiceResponse(True, obj=token)
 
-    @single_instance_only
-    def send_email_with_token(self):
+    def create_reset_password_email(self):
         template_path = "mails/defaults/reset_password.html"
         context = {
             "url": settings.BASE_URL + reverse("users:reset_password",
@@ -139,16 +132,12 @@ class ForgotPasswordService(ModelService):
         subject = _("Reset Password.")
         mail_service = MailService()
         mail_service.build_template_mail(self.instance.email, subject, template_path=template_path, context=context)
-        mail_service.send()
+        return ServiceResponse(True, obj=mail_service)
 
 
-class GroupService(object):
+class GroupService(ModelService):
 
-    def _normalize_users(self, users):
-        return [users] if isinstance(users, User) else users
-
-    def add_to_group(self, users: Union[User, List[User], QuerySet], get_or_create: bool = False, **kwargs):
-
+    def add_to_group(self, get_or_create: bool = False, **kwargs):
         if get_or_create:
             group, create = Group.objects.get_or_create(**kwargs)
         else:
@@ -156,24 +145,20 @@ class GroupService(object):
                 group = Group.objects.get(**kwargs)
             except Group.DoesNotExist as e:
                 return ServiceResponse(False, errors=e)
-
-        users = self._normalize_users(users)
-        group.user_set.add(*users)
+        group.user_set.add(self.instance)
         return ServiceResponse(True, obj=group)
 
-    def remove_from_group(self, users, **kwargs):
+    def remove_from_group(self, **kwargs):
         try:
             group = Group.objects.get(**kwargs)
         except Group.DoesNotExist as e:
             return ServiceResponse(False, errors=e)
-
-        users = self._normalize_users(users)
-        group.user_set.remove(*users)
+        group.user_set.remove(self.instance)
         return ServiceResponse(True, obj=group)
 
-    def move_from_to_group(self, src_group_name, dst_group_name, users, get_or_create=True):
-        remove_response = self.remove_from_group(users, name=src_group_name)
-        add_response = self.add_to_group(users, name=dst_group_name, get_or_create=get_or_create)
+    def move_from_to_group(self, src_group_name, dst_group_name, get_or_create=True):
+        remove_response = self.remove_from_group(name=src_group_name)
+        add_response = self.add_to_group(name=dst_group_name, get_or_create=get_or_create)
         if remove_response.status and add_response.status:
             return add_response
 

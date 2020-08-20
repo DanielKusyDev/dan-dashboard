@@ -12,13 +12,18 @@ from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 from rules.contrib.views import PermissionRequiredMixin as RulesPermissionRequiredMixin, LoginRequiredMixin
 from rules.predicates import NO_VALUE
-
+import abc
 from apps.cms import services, models, forms
 from apps.mails.services import MailService
 
 
 class PermissionRequiredMixin:
     permission_required = []
+
+    def get_dict_perms(self):
+        perms = {key.lower(): val for key, val in self.permission_required.items()}
+        perms = perms.get(self.request.method.lower(), ())
+        return perms
 
     def get_permission_required(self):
         if self.permission_required is None:
@@ -29,16 +34,64 @@ class PermissionRequiredMixin:
         if isinstance(self.permission_required, str):
             perms = (self.permission_required,)
         elif isinstance(self.permission_required, dict):
-            perms = {key.lower(): val for key, val in self.permission_required.items()}
-            perms = perms.get(self.request.method.lower(), ())
-            if not isinstance(perms, list) or not isinstance(perms, tuple):
+            perms = self.get_dict_perms()
+            if not isinstance(perms, list) and not isinstance(perms, tuple):
                 perms = (perms,)
         else:
             perms = self.permission_required
         return perms
 
 
-class CMSNoAuthView(TemplateView):
+class CMSViewInterface(abc.ABC):
+
+    @abc.abstractmethod
+    def fail(self, *args, **kwargs):
+        raise NotImplementedError
+
+    @abc.abstractmethod
+    def success(self, *args, **kwargs):
+        raise NotImplementedError
+
+
+class CMSViewSet(CMSViewInterface, PermissionRequiredMixin, GenericViewSet):
+    lookup_url_kwarg = "pk"
+
+    def get_dict_perms(self):
+        if self.action:
+            perms = {key.lower(): val for key, val in self.permission_required.items()}
+            perms = perms.get(self.action, ())
+            return perms
+        return []
+
+    def response(self, status, data=None, instance=None):
+        if instance is not None and data is not None:
+            raise ImproperlyConfigured("You must not provide both data and instance arguments.")
+        elif not instance and not self.serializer_class:
+            raise ImproperlyConfigured("To get data from instance you must provide both instance and serializer class.")
+        elif instance:
+            data = self.serializer_class(instance=instance).data
+        return Response(data=data, status=status)
+
+    def success(self, status=200, data=None, instance=None):
+        return self.response(status, data, instance)
+
+    def fail(self, status=400, errors=None):
+        if errors is not None:
+            errors = {"errors": errors}
+        return self.response(status, errors)
+
+    def check_permissions(self, request):
+        perms = self.get_permission_required()
+        lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
+        if lookup_url_kwarg in self.kwargs:
+            obj = self.get_object()
+        else:
+            obj = NO_VALUE
+        if not self.request.user.has_perms(perms, obj):
+            self.permission_denied(request)
+
+
+class CMSNoAuthView(CMSViewInterface, TemplateView):
     def fail(self, request, errors, status=400, **kwargs):
         for error in errors:
             messages.error(request, error)
@@ -62,38 +115,11 @@ class CMSNoAuthView(TemplateView):
 
 
 class CMSView(LoginRequiredMixin, PermissionRequiredMixin, RulesPermissionRequiredMixin, CMSNoAuthView):
-    pass
 
-
-class CMSViewSet(PermissionRequiredMixin, GenericViewSet):
-    lookup_url_kwarg = "pk"
-
-    def response(self, status, data=None, instance=None, serializer_class=None):
-        if instance is not None and data is not None:
-            raise ImproperlyConfigured("You must not provide both data and instance arguments.")
-        elif any([instance, serializer_class]) and not all([instance, serializer_class]):
-            raise ImproperlyConfigured("To get data from instance you must provide both instance and serializer class.")
-        elif instance:
-            data = serializer_class(instance=instance)
-        return Response(data=data, status=status)
-
-    def success(self, status=200, data=None, instance=None, serializer_class=None):
-        return self.response(status, data, instance, serializer_class)
-
-    def fail(self, status=400, errors=None):
-        if errors is not None:
-            errors = {"errors": errors}
-        return self.response(status, errors)
-
-    def check_permissions(self, request):
-        perms = self.get_permission_required()
-        try:
-            obj = self.get_object()
-        except AssertionError:
-            obj = NO_VALUE
-
-        if not self.request.user.has_perms(perms, obj):
-            self.permission_denied(request)
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated or not self.has_permission():
+            return self.handle_no_permission()
+        return super().dispatch(request, *args, **kwargs)
 
 
 class CoreSettingsDetailsView(CMSView, FormView, metaclass=ABCMeta):

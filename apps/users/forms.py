@@ -67,6 +67,7 @@ class UserSettingsForm(forms.ModelForm):
         cleaned_data = super(UserSettingsForm, self).clean()
         if cleaned_data.get("clear_default_avatar"):
             del cleaned_data["default_avatar"]
+        return cleaned_data
 
     def save(self, **kwargs):
         if not self.cleaned_data.get('default_avatar'):

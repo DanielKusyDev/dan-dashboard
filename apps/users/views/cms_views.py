@@ -77,15 +77,17 @@ class RegisterView(CMSNoAuthView, FormView):
             "email": request.POST.get("email"),
             "is_active": False,
         }
-        response = factory.register(**data)
-        if response.status:
+        with transaction.atomic():
+            response = factory.register(**data)
+            if not response.status:
+                return self.fail(request, errors=response.errors)
             service = services.UserActiveStatusService(instance=response.obj)
             activation_response = service.create_activation_token()
-            if activation_response.status:
-                service.send_activation_email()
-                return self.success(request, status=201, message_list=[_("Check your email for activation message.")])
-            return self.fail(request, errors=response.errors)
-        return self.fail(request, errors=response.errors)
+            if not activation_response.status:
+                return self.fail(request, errors=response.errors)
+            response = service.create_activation_email()
+        response.obj.send()
+        return self.success(request, status=201, message_list=[_("Check your email for activation message.")])
 
 
 class ActivateUserView(CMSNoAuthView, FormView):
@@ -93,7 +95,6 @@ class ActivateUserView(CMSNoAuthView, FormView):
     form_class = forms.SetPasswordForm
     http_method_names = ["get", "post"]
 
-    @transaction.atomic
     def get(self, request, token=None, **kwargs):
         get_object_or_404(models.ActivationToken, token=token)
         return super().get(request, token=token, **kwargs)
@@ -118,11 +119,11 @@ class ResetPasswordView(CMSNoAuthView, FormView):
     form_class = forms.SetPasswordForm
     http_method_names = ["get", "post"]
 
-    @transaction.atomic
     def get(self, request, token=None, **kwargs):
         get_object_or_404(models.ResetPasswordToken, token=token)
         return super().get(request, token=token, **kwargs)
 
+    @transaction.atomic
     def post(self, request, token=None, **kwargs):
         password = request.POST.get("password")
         confirm_password = request.POST.get("confirm_password")
@@ -141,12 +142,14 @@ class ForgotPasswordView(CMSNoAuthView, FormView):
     template_name = "auth/forgot_password.html"
     form_class = forms.ForgotPasswordForm
 
+    @transaction.atomic
     def post(self, request, *args, **kwargs):
         user = models.User.objects.filter(email=request.POST.get("email"))
         if user:
             service = services.ForgotPasswordService(user)
             service.create_reset_password_token()
-            service.send_email_with_token()
+            response = service.create_reset_password_email()
+            response.obj.send()
         return self.success(request, template_name="auth/forgot_password_success.html",
                             message_list=[_("Check your email for reset password link.")])
 
