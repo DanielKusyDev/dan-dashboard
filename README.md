@@ -1,7 +1,6 @@
 # dan CMS
 Admin dashboard with common problem solutions and feature in Django. Frontend side is made with usage of 
 [Stisla, free Bootstrap admin template](https://getstisla.com/) by [Muhamad Nauval Azhar](https://twitter.com/mhdnauvalazhar).
-Feel free to use.  
 
 ## Services
 By default most of Django users put business logic into views. Views usually take care of input data getting and 
