@@ -1,4 +1,4 @@
-# dan CMS
+# dan dashboard
 Admin dashboard with common problem solutions and feature in Django. Frontend side is made with usage of 
 [Stisla, free Bootstrap admin template](https://getstisla.com/) by [Muhamad Nauval Azhar](https://twitter.com/mhdnauvalazhar).
 
